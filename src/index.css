@@ -1,0 +1,115 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Rajdhani:wght@500;600;700&display=swap');
+
+:root {
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-heading: 'Rajdhani', sans-serif;
+
+  /* Mission Control Palette */
+  --color-bg-dark: #050605;
+  /* Deepest black-green */
+  --color-card-bg: #0B110D;
+  /* Dark matte card */
+  --color-card-border: #1F2823;
+  /* Subtle border */
+
+  --color-moss-dark: #0B110D;
+  --color-slate: #141A16;
+
+  --color-neon-green: #B9F830;
+  /* The "Volt" Lime Green from screen */
+  --color-alert-orange: #FF5722;
+
+  --color-glass-border: rgba(255, 255, 255, 0.06);
+  --color-glass-bg: #0E1310;
+  /* Solid matte, no blur needed */
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg-dark);
+  /* Updated Deep Black */
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  /* Standard graph paper grid */
+  background-attachment: fixed;
+  color: #E0E6ED;
+  font-family: var(--font-heading);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Scrollbar - Cleaner */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-moss-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #52606D;
+  border-radius: 4px;
+  /* Soft rounded scrollbar */
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-neon-green);
+}
+
+/* Glass Panel Utility - Professional */
+.glass-panel {
+  background: var(--color-glass-bg);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--color-glass-border);
+  border-radius: 12px;
+  /* Professional rounded corners */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Remove the aggressive technical borders */
+.technical-border {
+  position: relative;
+  border-radius: 8px;
+}
+
+/* Keep the glow simpler */
+.glow-text {
+  text-shadow: none;
+  /* Remove harsh glow for readability */
+  color: var(--color-neon-green);
+  font-weight: 600;
+}
+
+/* Scanline Animation */
+@keyframes scanline {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.scan-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, transparent, rgba(0, 255, 157, 0.1), transparent);
+  animation: scanline 4s infinite linear;
+  pointer-events: none;
+  z-index: 0;
+}
