@@ -1,12 +1,16 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { MantineProvider, Grid, Box, Title, Text, Group, Button, Container, SimpleGrid, Tabs, ScrollArea as MantineScrollArea } from '@mantine/core';
+import {
+  MantineProvider, Grid, Box, Title, Text, Group, Button, Container, SimpleGrid, Tabs, ScrollArea as MantineScrollArea,
+  Modal, Stack, Divider, CopyButton, ActionIcon, Tooltip, Badge, RingProgress, Code, Loader
+} from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
 import { Notifications, notifications } from '@mantine/notifications';
 import { theme } from './theme';
 import Leaderboard from './components/Leaderboard';
 import CandidateCard from './components/CandidateCard';
 import SkillHeatmap from './components/SkillHeatmap';
 import candidateData from './data/candidates.json';
-import { IconCpu, IconRefresh, IconUser, IconBook } from '@tabler/icons-react';
+import { IconCpu, IconRefresh, IconUser, IconBook, IconDownload, IconCheck, IconLink, IconShare } from '@tabler/icons-react';
 import '@mantine/core/styles.css';
 import '@mantine/charts/styles.css';
 import '@mantine/notifications/styles.css';
@@ -15,7 +19,7 @@ import { marked } from 'marked';
 // Hardcoding prompts for display since importing .md in Vite requires config tweak sometimes
 const PROMPTS_CONTENT = `
 # HR Evaluation Prompts
-
+// ... Content Truncated for brevity ...
 ## 1. Crisis Management: "The Conveyor Jam"
 **Context:** Our facility processes 50 tons of plastic daily. A high-pressure hydraulic line bursts...
 **Prompt:** "Walk me through your immediate actions in the first 5, 15, and 60 minutes..."
@@ -33,6 +37,7 @@ function App() {
   const [selectedId, setSelectedId] = useState(null);
   const [candidates, setCandidates] = useState([]);
   const [simulationLog, setSimulationLog] = useState([]);
+  const [shareOpened, { open: openShare, close: closeShare }] = useDisclosure(false);
 
   useEffect(() => {
     // Simulate loading data or setting initial state
@@ -87,13 +92,7 @@ function App() {
   };
 
   const handleShare = (candidate) => {
-    notifications.show({
-      title: 'CANDIDATE PROFILE EXPORTED',
-      message: `Profile for ${candidate.name} has been shared to HR uplink.`,
-      color: 'neon',
-      style: { backgroundColor: '#1F2933', borderColor: '#00FF9D' },
-      icon: <IconCpu size={18} />
-    });
+    openShare();
   };
 
   return (
@@ -102,7 +101,7 @@ function App() {
       <Box p="md" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
 
         {/* Header */}
-        <Box component="header" mb="xl" className="glass-panel" py="xs" px="md">
+        <Box component="header" mb="md" className="glass-panel" py="xs" px="md">
           <Group justify="space-between">
             <Group gap="xs">
               <IconCpu color="var(--color-neon-green)" />
@@ -118,6 +117,38 @@ function App() {
             </Button>
           </Group>
         </Box>
+
+        {/* Mission Control Stats Ribbon */}
+        <SimpleGrid cols={{ base: 2, md: 4 }} spacing="md" mb="xl">
+          <Box p="xs" className="glass-panel" style={{ borderLeft: '4px solid var(--color-neon-green)' }}>
+            <Group gap="xs">
+              <IconUser size={18} color="gray" />
+              <Text size="xs" c="dimmed" tt="uppercase">Total Candidates</Text>
+            </Group>
+            <Text size="xl" fw={700} c="white">{candidates.length}</Text>
+          </Box>
+          <Box p="xs" className="glass-panel" style={{ borderLeft: '4px solid #2196F3' }}>
+            <Group gap="xs">
+              <IconCpu size={18} color="gray" />
+              <Text size="xs" c="dimmed" tt="uppercase">System Load</Text>
+            </Group>
+            <Text size="xl" fw={700} c="white">OPTIMAL</Text>
+          </Box>
+          <Box p="xs" className="glass-panel" style={{ borderLeft: '4px solid #FF5722' }}>
+            <Group gap="xs">
+              <IconBook size={18} color="gray" />
+              <Text size="xs" c="dimmed" tt="uppercase">Active Protocols</Text>
+            </Group>
+            <Text size="xl" fw={700} c="white">3</Text>
+          </Box>
+          <Box p="xs" className="glass-panel" style={{ borderLeft: '4px solid #FFC107' }}>
+            <Group gap="xs">
+              <IconRefresh size={18} color="gray" />
+              <Text size="xs" c="dimmed" tt="uppercase">Avg Eval Time</Text>
+            </Group>
+            <Text size="xl" fw={700} c="white">1.2s</Text>
+          </Box>
+        </SimpleGrid>
 
         {/* Bento Grid Layout */}
         <Grid gutter="xl" style={{ flex: 1 }}>
@@ -156,7 +187,7 @@ function App() {
                   </Box>
 
                   {/* AI Analysis / Console Log */}
-                  <Box className="glass-panel" p="md" style={{ minHeight: 200, fontFamily: 'monospace' }}>
+                  <Box className="glass-panel" p="md" style={{ minHeight: 0, flex: 1, fontFamily: 'monospace' }}>
                     <Text size="xs" c="dimmed" mb="xs">AI_EVALUATION_LOG</Text>
                     {selectedCandidate ? (
                       <>
@@ -165,7 +196,7 @@ function App() {
                           <br />
                           {`> ID: ${selectedCandidate.id.split('-')[0]}`}
                         </Text>
-                        <Text size="sm" c="eco.1" mt="xs" style={{ whiteSpace: 'pre-wrap' }}>
+                        <Text size="sm" c="neon.4" mt="xs" style={{ whiteSpace: 'pre-wrap' }}>
                           {`> ASSESSMENT_PACKET_RECEIVED: `}
                           <span style={{ color: '#E0E6ED' }}>{selectedCandidate.ai_analysis}</span>
                         </Text>
@@ -188,7 +219,7 @@ function App() {
                 <Grid h={600} gutter="md" mt="md">
                   <Grid.Col span={4}>
                     <Box className="glass-panel" p="md" h="100%">
-                      <Title order={4} c="eco.1" mb="lg">RUN_PROTOCOL</Title>
+                      <Title order={4} c="neon.4" mb="lg">RUN_PROTOCOL</Title>
                       <Box style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                         <Button
                           variant="light" color="red" fullWidth
@@ -226,10 +257,10 @@ function App() {
                   </Grid.Col>
                   <Grid.Col span={8}>
                     <Box className="glass-panel" p="md" h="100%" component={MantineScrollArea} bg="#0d1117">
-                      <Title order={5} c="dimmed" mb="sm" ff="monospace"> > INTERACTIVE_EVALUATION_TERMINAL_</Title>
+                      <Title order={5} c="dimmed" mb="sm" ff="monospace"> {'>'} INTERACTIVE_EVALUATION_TERMINAL_</Title>
                       {simulationLog.length === 0 && (
                         <Text c="dimmed" size="sm" style={{ fontStyle: 'italic', opacity: 0.5 }}>
-                                    > SYSTEM_IDLE. AWAITING PROTOCOL INITIATION...
+                          {'>'} SYSTEM_IDLE. AWAITING PROTOCOL INITIATION...
                         </Text>
                       )}
                       {simulationLog.map((log, index) => (
@@ -246,7 +277,84 @@ function App() {
           </Grid.Col>
         </Grid>
 
+        {/* System Footer Ticker */}
+        <Box mt="lg" py="xs" px="md" style={{ borderTop: '1px solid #333', backgroundColor: '#0B110D', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Group gap="xl">
+            <Text size="xs" c="dimmed" ff="monospace">SYSTEM_STATUS: <span style={{ color: 'var(--color-neon-green)' }}>ONLINE</span></Text>
+            <Text size="xs" c="dimmed" ff="monospace">UPTIME: 14:02:44</Text>
+            <Text size="xs" c="dimmed" ff="monospace">ENCRYPTION: AES-256</Text>
+          </Group>
+          <Text size="xs" c="dimmed" ff="monospace" style={{ opacity: 0.5 }}>ECOSELECT_CORP // INT_ONLY</Text>
+        </Box>
+
       </Box>
+
+      {/* Share/Export Modal */}
+      <Modal
+        opened={shareOpened}
+        onClose={closeShare}
+        title="EXPORT CANDIDATE DOSSIER"
+        centered
+        size="lg"
+        overlayProps={{
+          backgroundOpacity: 0.55,
+          blur: 3,
+        }}
+        styles={{
+          header: { backgroundColor: 'var(--color-bg-dark)', borderBottom: '1px solid #333' },
+          body: { backgroundColor: 'var(--color-bg-dark)' },
+          title: { fontFamily: 'monospace', color: 'var(--color-neon-green)' }
+        }}
+      >
+        {selectedCandidate && (
+          <Stack>
+            <Grid>
+              <Grid.Col span={4}>
+                <Box
+                  w="100%" h={120}
+                  style={{
+                    backgroundImage: `url(${selectedCandidate.photo})`,
+                    backgroundSize: 'cover',
+                    borderRadius: 8,
+                    border: '1px solid #555'
+                  }}
+                />
+              </Grid.Col>
+              <Grid.Col span={8}>
+                <Title order={3} c="white">{selectedCandidate.name}</Title>
+                <Text c="dimmed" size="sm" mb="xs">ID: {selectedCandidate.id}</Text>
+                <Group gap="xs">
+                  <Badge color={selectedCandidate.scores.overall > 85 ? 'neon' : 'gray'}>SCORE: {selectedCandidate.scores.overall}</Badge>
+                  <Badge variant="outline">EXP: {selectedCandidate.experience_years}Y</Badge>
+                </Group>
+              </Grid.Col>
+            </Grid>
+
+            <Divider label="EXPORT OPTIONS" labelPosition="center" color="dark.4" />
+
+            <Box p="md" bg="dark.6" style={{ borderRadius: 8, border: '1px solid #333' }}>
+              <Text size="sm" c="dimmed" mb={4}>SECURE_LINK:</Text>
+              <Code block color="dark" style={{ overflow: 'hidden' }}>
+                {`https://ecoselect.gov/secure/view/${selectedCandidate.id.split('-')[0]}`}
+              </Code>
+              <Group mt="sm" justify="flex-end">
+                <CopyButton value={`https://ecoselect.gov/secure/view/${selectedCandidate.id}`} timeout={2000}>
+                  {({ copied, copy }) => (
+                    <Button color={copied ? 'teal' : 'gray'} onClick={copy} size="xs" variant="light" leftSection={copied ? <IconCheck size={16} /> : <IconLink size={16} />} >
+                      {copied ? 'COPIED' : 'COPY LINK'}
+                    </Button>
+                  )}
+                </CopyButton>
+              </Group>
+            </Box>
+
+            <Button fullWidth leftSection={<IconDownload size={18} />} color="neon" onClick={() => { notifications.show({ title: 'DOWNLOADING...', message: 'Encrypted dossier saved locally.', color: 'blue' }); closeShare(); }}>
+              DOWNLOAD PDF REPORT
+            </Button>
+          </Stack>
+        )}
+      </Modal>
+
     </MantineProvider>
   );
 }

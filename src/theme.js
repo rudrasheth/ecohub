@@ -17,8 +17,20 @@ const neonAccent = [
 export const theme = createTheme({
     primaryColor: 'neon',
     colors: {
-        // We really only use neon and dark
+        // We really only use neon and dark, but define gray to be safe
         neon: neonAccent,
+        gray: [
+            '#f8f9fa',
+            '#f1f3f5',
+            '#e9ecef',
+            '#dee2e6',
+            '#ced4da',
+            '#adb5bd',
+            '#868e96',
+            '#495057',
+            '#343a40',
+            '#212529',
+        ],
         dark: [
             '#C1C2C5',
             '#A6A7AB',
